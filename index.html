@@ -3,15 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="expires" content="0">
 <title>First Step Studio</title>
+<meta name="description" content="First Step Studio — تصوير، مونتاج وتعليق صوتي. الجزائر والشلف.">
+<meta name="theme-color" content="#0a0a0c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="First Step Studio — Portfolio">
+<meta property="og:description" content="Photography · Video Editing · Voice Over — Alger &amp; Chlef">
+<meta property="og:image" content="https://firststepstudio.online/videos/hls/top3/poster.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Tajawal:wght@300;400;500;700&family=Cormorant+Garamond:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<!-- fonts load without holding up the first paint -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Tajawal:wght@300;400;500&family=Cormorant+Garamond:ital@1&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Tajawal:wght@300;400;500&family=Cormorant+Garamond:ital@1&display=swap"></noscript>
 <style>
 :root{
   --black:#0a0a0c;
@@ -25,8 +31,8 @@
   --glass-bd:rgba(255,255,255,0.10);
   --glass-bg:rgba(255,255,255,0.045);
 }
-@font-face{font-family:'TS Safaa';src:url('TS-Safaa-Regular.otf') format('opentype');font-weight:400;font-style:normal;}
-@font-face{font-family:'TS Safaa';src:url('TS-Safaa-Regular.otf') format('opentype');font-weight:700;font-style:normal;}
+@font-face{font-family:'TS Safaa';src:url('TS-Safaa-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap;}
+@font-face{font-family:'TS Safaa';src:url('TS-Safaa-Regular.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap;}
 *{margin:0;padding:0;box-sizing:border-box;}
 html{scroll-behavior:smooth;}
 body{
@@ -37,6 +43,7 @@ body{
   position:relative;
 }
 ::selection{background:var(--santiago);color:#0a0a0c;}
+.ic{width:1em;height:1em;fill:currentColor;display:inline-block;vertical-align:-0.125em;flex:none;}
 
 /* ---------- ambient texture ---------- */
 body::before{
@@ -47,12 +54,13 @@ body::before{
     radial-gradient(circle at 85% 75%, rgba(207,168,85,0.08), transparent 50%);
   pointer-events:none;
   z-index:0;
+  transform:translateZ(0);
 }
 
 /* ---------- HERO ---------- */
 .hero{
   position:relative;
-  min-height:100svh;
+  min-height:100vh;min-height:100svh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;
   overflow:hidden;
@@ -60,11 +68,11 @@ body::before{
 .pawn-field{position:absolute;inset:0;z-index:1;pointer-events:none;}
 .pawn{
   position:absolute;
+  color:var(--gold);
   filter:drop-shadow(0 0 18px rgba(207,168,85,0.35));
   animation:drift 14s ease-in-out infinite;
-  mix-blend-mode:screen;
+  will-change:transform;
 }
-.pawn i{font-size:inherit;color:var(--gold);}
 .pawn.p1{font-size:32px;top:12%;left:8%;animation-delay:0s;opacity:.5;}
 .pawn.p2{font-size:24px;top:18%;left:16%;animation-delay:-3s;opacity:.35;}
 .pawn.p3{font-size:40px;bottom:10%;right:10%;animation-delay:-6s;opacity:.45;}
@@ -141,11 +149,11 @@ body::before{
   border-radius:20px;z-index:2;
 }
 .scroll-cue::before{
-  content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);
+  content:"";position:absolute;top:6px;left:50%;margin-left:-2px;
   width:4px;height:8px;border-radius:2px;background:var(--santiago-2);
   animation:scrolldot 1.8s ease-in-out infinite;
 }
-@keyframes scrolldot{0%{opacity:1;top:6px;}70%{opacity:0;top:20px;}100%{opacity:0;top:6px;}}
+@keyframes scrolldot{0%{opacity:1;transform:translateY(0);}70%{opacity:0;transform:translateY(14px);}100%{opacity:0;transform:translateY(0);}}
 
 /* ---------- section shell ---------- */
 section{position:relative;z-index:1;padding:7rem 6vw;}
@@ -185,8 +193,11 @@ section{position:relative;z-index:1;padding:7rem 6vw;}
   position:relative;display:block;width:100%;
   aspect-ratio:var(--r,16/9);overflow:hidden;border-radius:18px;
   background:var(--black-2);border:0;padding:0;margin:0;color:#fff;font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
 .frame video,.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1);}
+.frame .pv{opacity:0;transition:opacity .35s ease,transform .8s cubic-bezier(.2,.8,.2,1);}
+.frame.is-live .pv{opacity:1;}
 .frame .tag{
   position:absolute;top:12px;inset-inline-start:12px;z-index:1;
   font-size:0.75rem;font-weight:500;line-height:1;color:#fff;
@@ -201,9 +212,10 @@ section{position:relative;z-index:1;padding:7rem 6vw;}
 }
 .frame .play::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(207,168,85,0.6);animation:ring 2.4s ease-out infinite;}
 @keyframes ring{from{transform:scale(.8);opacity:1;}to{transform:scale(1.45);opacity:0;}}
-.frame .play i{font-size:1.2rem;margin-left:3px;}
+.frame .play .ic{font-size:1.2rem;margin-left:3px;}
 .frame:hover .play{transform:scale(1.12);}
 .frame:hover video,.frame:hover img{transform:scale(1.05);}
+.frame:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 
 /* ---------- TOP 3 ---------- */
 .work{background:linear-gradient(180deg,#0a0a0c,#0c0c10);}
@@ -259,39 +271,61 @@ section{position:relative;z-index:1;padding:7rem 6vw;}
 @media(max-width:640px){.grid-more{--v:2;--h:1;}.clip{padding:5px;border-radius:18px;}.clip .frame{border-radius:14px;}}
 
 /* ---------- PLAYER ---------- */
-.player{padding:0;border:0;background:transparent;width:100%;height:100%;max-width:none;max-height:none;}
-.player[open]{display:grid;place-items:center;}
-.player::backdrop{background:rgba(10,10,12,0.94);}
-.player video{max-width:min(92vw,1200px);max-height:84vh;border-radius:18px;background:#000;box-shadow:0 30px 80px -20px rgba(224,122,69,0.25);}
-.player .close{
-  position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;
+.player{padding:0;border:0;background:rgba(10,10,12,0.94);width:100%;height:100%;max-width:none;max-height:none;color:var(--foam);}
+.player[open]{display:grid;place-items:center;position:fixed;inset:0;z-index:1000;}
+.player::backdrop{background:transparent;}
+.stage{
+  --ar:0.5625;position:relative;
+  width:min(92vw,1200px,calc(84vh * var(--ar)));
+  aspect-ratio:var(--ar);
+  border-radius:18px;overflow:hidden;background:#000;
+  box-shadow:0 30px 80px -20px rgba(224,122,69,0.25);
+}
+@supports (height:1svh){.stage{width:min(92vw,1200px,calc(84svh * var(--ar)));}}
+.stage video{display:block;width:100%;height:100%;object-fit:contain;background:#000;}
+.spin{position:absolute;inset:0;display:none;place-items:center;pointer-events:none;}
+.is-loading .spin{display:grid;}
+.spin::after{content:"";width:46px;height:46px;border-radius:50%;border:3px solid rgba(230,244,242,0.18);border-top-color:var(--gold);animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.player-msg{position:absolute;inset:auto 0 0;padding:14px 16px;display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:rgba(10,10,12,0.85);font-size:0.95rem;text-align:center;}
+.is-error .player-msg{display:flex;}
+.player-msg button,.player .close{
   font-family:'Tajawal',sans-serif;font-size:0.95rem;padding:10px 18px;border-radius:999px;cursor:pointer;
   border:1px solid rgba(207,168,85,0.4);background:rgba(20,20,23,0.8);color:var(--foam);
 }
+.player .close{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:16px;z-index:2;}
+html.is-playing{overflow:hidden;}
 
 /* ---------- TESTIMONIALS ---------- */
 .testimonials{background:linear-gradient(180deg,#0c0c10,var(--black));}
-.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;margin-top:4rem;max-width:1150px;margin-inline:auto;}
+.t-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:2rem;margin-top:4rem;max-width:1150px;margin-inline:auto;}
 .t-card{
   border-radius:22px;padding:2.4rem 2rem;
   background:var(--glass-bg);border:1px solid var(--glass-bd);
-  backdrop-filter:blur(16px);
   position:relative;
 }
-.t-card i.fa-quote-right{position:absolute;top:1.4rem;right:1.6rem;color:rgba(207,168,85,0.35);font-size:1.4rem;}
+.t-card .quote{position:absolute;top:1.4rem;right:1.6rem;color:rgba(207,168,85,0.35);font-size:1.4rem;}
 .t-card p{font-weight:300;line-height:1.9;color:var(--foam);font-size:0.98rem;}
 .t-stars{margin-top:0.8rem;color:var(--gold);font-size:0.85rem;letter-spacing:0.1em;}
-.t-stars i{margin:0 1px;}
+.t-stars .ic{margin:0 1px;}
 
 /* ---------- TRUSTED BY ---------- */
 .trusted{background:#0a0a0c;padding-top:5rem;padding-bottom:5rem;}
 .marquee{margin-top:3.5rem;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);}
-.marquee-track{display:flex;gap:4.5rem;width:max-content;animation:scroll 26s linear infinite;}
+.marquee-track{display:flex;gap:4.5rem;width:max-content;animation:scroll 26s linear infinite;direction:ltr;}
 .marquee span{
   font-family:'Cormorant Garamond',serif;font-style:italic;
   font-size:1.5rem;color:var(--foam-dim);letter-spacing:0.04em;white-space:nowrap;direction:ltr;
 }
 @keyframes scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* animations rest while their section is off screen, and while a video plays */
+.is-off *,.is-off *::before,.is-off *::after,
+.is-playing section *,.is-playing section *::before,.is-playing section *::after{animation-play-state:paused!important;}
+@media (prefers-reduced-motion:reduce){
+  section *,section *::before,section *::after{animation:none!important;transition:none!important;}
+  html{scroll-behavior:auto;}
+}
 
 /* ---------- INFO STRIP ---------- */
 .info-strip{
@@ -304,8 +338,10 @@ section{position:relative;z-index:1;padding:7rem 6vw;}
 .info-item{
   display:flex;align-items:center;gap:0.7rem;
   font-size:1.05rem;color:var(--foam-dim);letter-spacing:0.05em;direction:ltr;
+  text-decoration:none;
 }
-.info-item i{color:var(--gold);font-size:1.2rem;}
+a.info-item:hover{color:var(--foam);}
+.info-item .ic{color:var(--gold);font-size:1.2rem;}
 
 /* ---------- CONTACT ---------- */
 .contact{background:linear-gradient(180deg,var(--black),#0c0c10);text-align:center;}
@@ -315,14 +351,14 @@ section{position:relative;z-index:1;padding:7rem 6vw;}
 .contact-box{
   width:200px;padding:2.2rem 1rem;border-radius:20px;
   background:var(--glass-bg);border:1px solid var(--glass-bd);
-  backdrop-filter:blur(16px);color:inherit;text-decoration:none;
+  color:inherit;text-decoration:none;
   display:flex;flex-direction:column;align-items:center;gap:0.8rem;
   transition:transform .4s ease, box-shadow .4s ease, border-color .4s ease;
 }
-.contact-box i{font-size:1.8rem;}
-.contact-box.whatsapp i{color:#39d67a;}
-.contact-box.facebook i{color:#5b8def;}
-.contact-box.instagram i{color:var(--santiago-2);}
+.contact-box .ic{font-size:1.8rem;}
+.contact-box.whatsapp .ic{color:#39d67a;}
+.contact-box.facebook .ic{color:#5b8def;}
+.contact-box.instagram .ic{color:var(--santiago-2);}
 .contact-box span{font-size:0.85rem;letter-spacing:0.15em;text-transform:uppercase;direction:ltr;color:var(--foam-dim);}
 .contact-box:hover{transform:translateY(-8px);border-color:rgba(207,168,85,0.4);box-shadow:0 16px 40px rgba(0,0,0,0.4);}
 
@@ -347,34 +383,53 @@ footer .roman-foot{
 @media(max-width:640px){
   section{padding:5rem 6vw;}
   .more{padding-top:2rem;}
-  .pawn.p1,.pawn.p2,.pawn.p3,.pawn.p4,.pawn.p5,.pawn.p6{transform:scale(0.7);}
+  .pawn.p1{font-size:22px;}.pawn.p2{font-size:17px;}.pawn.p3{font-size:28px;}
+  .pawn.p4{font-size:20px;}.pawn.p5{font-size:14px;}.pawn.p6{font-size:15px;}
   .contact-box{width:160px;padding:1.6rem 0.8rem;}
-  .contact-box i{font-size:1.4rem;}
+  .contact-box .ic{font-size:1.4rem;}
   .t-card{padding:1.6rem 1.2rem;}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<!-- icons: Font Awesome Free 6.5.1 (CC BY 4.0) https://fontawesome.com -->
+<symbol id="i-camera-retro" viewBox="0 0 512 512"><path d="M220.6 121.2L271.1 96 448 96v96H333.2c-21.9-15.1-48.5-24-77.2-24s-55.2 8.9-77.2 24H64V128H192c9.9 0 19.7-2.3 28.6-6.8zM0 128V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H271.1c-9.9 0-19.7 2.3-28.6 6.8L192 64H160V48c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16l0 16C28.7 64 0 92.7 0 128zM168 304a88 88 0 1 1 176 0 88 88 0 1 1 -176 0z"/></symbol>
+<symbol id="i-camera" viewBox="0 0 512 512"><path d="M149.1 64.8L138.7 96H64C28.7 96 0 124.7 0 160V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H373.3L362.9 64.8C356.4 45.2 338.1 32 317.4 32H194.6c-20.7 0-39 13.2-45.5 32.8zM256 192a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"/></symbol>
+<symbol id="i-clapperboard" viewBox="0 0 512 512"><path d="M448 32H361.9l-1 1-127 127h92.1l1-1L453.8 32.3c-1.9-.2-3.8-.3-5.8-.3zm64 128V96c0-15.1-5.3-29.1-14-40l-104 104H512zM294.1 32H201.9l-1 1L73.9 160h92.1l1-1 127-127zM64 32C28.7 32 0 60.7 0 96v64H6.1l1-1 127-127H64zM512 192H0V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V192z"/></symbol>
+<symbol id="i-facebook" viewBox="0 0 512 512"><path d="M512 256C512 114.6 397.4 0 256 0S0 114.6 0 256C0 376 82.7 476.8 194.2 504.5V334.2H141.4V256h52.8V222.3c0-87.1 39.4-127.5 125-127.5c16.2 0 44.2 3.2 55.7 6.4V172c-6-.6-16.5-1-29.6-1c-42 0-58.2 15.9-58.2 57.2V256h83.6l-14.4 78.2H287V510.1C413.8 494.8 512 386.9 512 256h0z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 448 512"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></symbol>
+<symbol id="i-location-dot" viewBox="0 0 384 512"><path d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></symbol>
+<symbol id="i-microphone-lines" viewBox="0 0 384 512"><path d="M96 96V256c0 53 43 96 96 96s96-43 96-96H208c-8.8 0-16-7.2-16-16s7.2-16 16-16h80V192H208c-8.8 0-16-7.2-16-16s7.2-16 16-16h80V128H208c-8.8 0-16-7.2-16-16s7.2-16 16-16h80c0-53-43-96-96-96S96 43 96 96zM320 240v16c0 70.7-57.3 128-128 128s-128-57.3-128-128V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 89.1 66.2 162.7 152 174.4V464H120c-13.3 0-24 10.7-24 24s10.7 24 24 24h72 72c13.3 0 24-10.7 24-24s-10.7-24-24-24H216V430.4c85.8-11.7 152-85.3 152-174.4V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v24z"/></symbol>
+<symbol id="i-microphone" viewBox="0 0 384 512"><path d="M192 0C139 0 96 43 96 96V256c0 53 43 96 96 96s96-43 96-96V96c0-53-43-96-96-96zM64 216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 89.1 66.2 162.7 152 174.4V464H120c-13.3 0-24 10.7-24 24s10.7 24 24 24h72 72c13.3 0 24-10.7 24-24s-10.7-24-24-24H216V430.4c85.8-11.7 152-85.3 152-174.4V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 70.7-57.3 128-128 128s-128-57.3-128-128V216z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 512 512"><path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"/></symbol>
+<symbol id="i-play" viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></symbol>
+<symbol id="i-quote-right" viewBox="0 0 448 512"><path d="M448 296c0 66.3-53.7 120-120 120h-8c-17.7 0-32-14.3-32-32s14.3-32 32-32h8c30.9 0 56-25.1 56-56v-8H320c-35.3 0-64-28.7-64-64V160c0-35.3 28.7-64 64-64h64c35.3 0 64 28.7 64 64v32 32 72zm-256 0c0 66.3-53.7 120-120 120H64c-17.7 0-32-14.3-32-32s14.3-32 32-32h8c30.9 0 56-25.1 56-56v-8H64c-35.3 0-64-28.7-64-64V160c0-35.3 28.7-64 64-64h64c35.3 0 64 28.7 64 64v32 32 72z"/></symbol>
+<symbol id="i-star-half-stroke" viewBox="0 0 576 512"><path d="M288 376.4l.1-.1 26.4 14.1 85.2 45.5-16.5-97.6-4.8-28.7 20.7-20.5 70.1-69.3-96.1-14.2-29.3-4.3-12.9-26.6L288.1 86.9l-.1 .3V376.4zm175.1 98.3c2 12-3 24.2-12.9 31.3s-23 8-33.8 2.3L288.1 439.8 159.8 508.3C149 514 135.9 513.1 126 506s-14.9-19.3-12.9-31.3L137.8 329 33.6 225.9c-8.6-8.5-11.7-21.2-7.9-32.7s13.7-19.9 25.7-21.7L195 150.3 259.4 18c5.4-11 16.5-18 28.8-18s23.4 7 28.8 18l64.3 132.3 143.6 21.2c12 1.8 22 10.2 25.7 21.7s.7 24.2-7.9 32.7L438.5 329l24.6 145.7z"/></symbol>
+<symbol id="i-star" viewBox="0 0 576 512"><path d="M316.9 18C311.6 7 300.4 0 288.1 0s-23.4 7-28.8 18L195 150.3 51.4 171.5c-12 1.8-22 10.2-25.7 21.7s-.7 24.2 7.9 32.7L137.8 329 113.2 474.7c-2 12 3 24.2 12.9 31.3s23 8 33.8 2.3l128.3-68.5 128.3 68.5c10.8 5.7 23.9 4.9 33.8-2.3s14.9-19.3 12.9-31.3L438.5 329 542.7 225.9c8.6-8.5 11.7-21.2 7.9-32.7s-13.7-19.9-25.7-21.7L381.2 150.3 316.9 18z"/></symbol>
+<symbol id="i-video" viewBox="0 0 576 512"><path d="M0 128C0 92.7 28.7 64 64 64H320c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128zM559.1 99.8c10.4 5.6 16.9 16.4 16.9 28.2V384c0 11.8-6.5 22.6-16.9 28.2s-23 5-32.9-1.6l-96-64L416 337.1V320 192 174.9l14.2-9.5 96-64c9.8-6.5 22.4-7.2 32.9-1.6z"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></symbol>
+</svg>
 
 <img class="site-logo" src="logo.png" alt="First Step Studio">
 
 <!-- ================= HERO ================= -->
 <section class="hero">
-  <div class="pawn-field">
-    <div class="pawn p1"><i class="fa-solid fa-camera"></i></div>
-    <div class="pawn p2"><i class="fa-solid fa-clapperboard"></i></div>
-    <div class="pawn p3"><i class="fa-solid fa-microphone"></i></div>
-    <div class="pawn p4"><i class="fa-solid fa-camera-retro"></i></div>
-    <div class="pawn p5"><i class="fa-solid fa-video"></i></div>
-    <div class="pawn p6"><i class="fa-solid fa-microphone-lines"></i></div>
+  <div class="pawn-field" aria-hidden="true">
+    <div class="pawn p1"><svg class="ic"><use href="#i-camera"/></svg></div>
+    <div class="pawn p2"><svg class="ic"><use href="#i-clapperboard"/></svg></div>
+    <div class="pawn p3"><svg class="ic"><use href="#i-microphone"/></svg></div>
+    <div class="pawn p4"><svg class="ic"><use href="#i-camera-retro"/></svg></div>
+    <div class="pawn p5"><svg class="ic"><use href="#i-video"/></svg></div>
+    <div class="pawn p6"><svg class="ic"><use href="#i-microphone-lines"/></svg></div>
   </div>
   <div class="hero-inner">
-    <div class="roman-mark">XI</div>
+    <div class="roman-mark" aria-hidden="true">XI</div>
     <h1 class="title-portfolio">Portfolio</h1>
     <div class="brand-script">First Step Studio</div>
     <p class="hero-sub">Photography · Video Editing · Voice Over</p>
   </div>
-  <div class="scroll-cue"></div>
+  <div class="scroll-cue" aria-hidden="true"></div>
 </section>
 
 <!-- ================= ABOUT ================= -->
@@ -385,16 +440,17 @@ footer .roman-foot{
   <span class="about-line"></span>
 </section>
 
-<!-- ================= TOP 3 VIDEOS ================= -->
+<!-- ================= TOP 3 VIDEOS =================
+     each video lives in videos/hls/<name>/ : master.m3u8 (adaptive 480p/720p/1080p), poster*.jpg, preview.mp4 -->
 <section class="work" id="work">
   <p class="eyebrow">Best Work</p>
   <h2 class="section-title-ar">أفضل 3 فيديوهات</h2>
   <div class="top3">
     <article class="feature is-vertical">
       <div class="feature-media">
-        <button class="frame" type="button" style="--r:9/16" data-play="videos/best/top1.mp4" aria-label="تشغيل: إعلان البوراتا">
-          <video muted loop playsinline preload="none" src="videos/best/top1.mp4" poster="videos/best/top1.jpg"></video>
-          <span class="tag">سوشيال ميديا</span><span class="play"><i class="fa-solid fa-play"></i></span>
+        <button class="frame" type="button" style="--r:9/16" data-v="top1" aria-label="تشغيل: إعلان البوراتا">
+          <img src="videos/hls/top1/poster.jpg" srcset="videos/hls/top1/poster-sm.jpg 480w, videos/hls/top1/poster.jpg 720w, videos/hls/top1/poster-hd.jpg 1080w" sizes="(max-width:560px) 340px, 280px" alt="" loading="lazy" decoding="async">
+          <span class="tag">سوشيال ميديا</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
         </button>
       </div>
       <div class="feature-info">
@@ -406,9 +462,9 @@ footer .roman-foot{
     </article>
     <article class="feature is-vertical">
       <div class="feature-media">
-        <button class="frame" type="button" style="--r:9/16" data-play="videos/best/top2.mp4" aria-label="تشغيل: عسل Famille Maaref">
-          <video muted loop playsinline preload="none" src="videos/best/top2.mp4" poster="videos/best/top2.jpg"></video>
-          <span class="tag">سوشيال ميديا</span><span class="play"><i class="fa-solid fa-play"></i></span>
+        <button class="frame" type="button" style="--r:9/16" data-v="top2" aria-label="تشغيل: عسل Famille Maaref">
+          <img src="videos/hls/top2/poster.jpg" srcset="videos/hls/top2/poster-sm.jpg 480w, videos/hls/top2/poster.jpg 720w, videos/hls/top2/poster-hd.jpg 1080w" sizes="(max-width:560px) 340px, 280px" alt="" loading="lazy" decoding="async">
+          <span class="tag">سوشيال ميديا</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
         </button>
       </div>
       <div class="feature-info">
@@ -420,9 +476,9 @@ footer .roman-foot{
     </article>
     <article class="feature">
       <div class="feature-media">
-        <button class="frame" type="button" style="--r:16/9" data-play="videos/best/top3.mp4" aria-label="تشغيل: ترويج First Step Studio">
-          <video muted loop playsinline preload="none" src="videos/best/top3.mp4" poster="videos/best/top3.jpg"></video>
-          <span class="tag">ترويجي</span><span class="play"><i class="fa-solid fa-play"></i></span>
+        <button class="frame" type="button" style="--r:16/9" data-v="top3" aria-label="تشغيل: ترويج First Step Studio">
+          <img src="videos/hls/top3/poster.jpg" srcset="videos/hls/top3/poster-sm.jpg 853w, videos/hls/top3/poster.jpg 1280w, videos/hls/top3/poster-hd.jpg 1920w" sizes="(max-width:860px) 88vw, 680px" alt="" loading="lazy" decoding="async">
+          <span class="tag">ترويجي</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span>
         </button>
       </div>
       <div class="feature-info">
@@ -439,13 +495,13 @@ footer .roman-foot{
 <section class="more" id="more">
   <h2 class="much">…والكثير غيرها…</h2>
   <div class="grid-more">
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-0109.mp4" aria-label="تشغيل: عقارات"><video muted loop playsinline preload="none" src="videos/best/clip-0109.mp4" poster="videos/best/clip-0109.jpg"></video><span class="tag">عقارات</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-biotine.mp4" aria-label="تشغيل: مونتاج"><video muted loop playsinline preload="none" src="videos/best/clip-biotine.mp4" poster="videos/best/clip-biotine.jpg"></video><span class="tag">مونتاج</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-merlil.mp4" aria-label="تشغيل: متجر"><video muted loop playsinline preload="none" src="videos/best/clip-merlil.mp4" poster="videos/best/clip-merlil.jpg"></video><span class="tag">متجر</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-mhk.mp4" aria-label="تشغيل: موشن"><video muted loop playsinline preload="none" src="videos/best/clip-mhk.mp4" poster="videos/best/clip-mhk.jpg"></video><span class="tag">موشن</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-zwin.mp4" aria-label="تشغيل: منتج"><video muted loop playsinline preload="none" src="videos/best/clip-zwin.mp4" poster="videos/best/clip-zwin.jpg"></video><span class="tag">منتج</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-play="videos/best/clip-zit.mp4" aria-label="تشغيل: إعلان"><video muted loop playsinline preload="none" src="videos/best/clip-zit.mp4" poster="videos/best/clip-zit.jpg"></video><span class="tag">إعلان</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
-    <div class="is-h"><div class="clip"><button class="frame" type="button" style="--r:16/9" data-play="videos/best/clip-youtube-2.mp4" aria-label="تشغيل: وثائقي"><video muted loop playsinline preload="none" src="videos/best/clip-youtube-2.mp4" poster="videos/best/clip-youtube-2.jpg"></video><span class="tag">وثائقي</span><span class="play"><i class="fa-solid fa-play"></i></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-0109" aria-label="تشغيل: عقارات"><img src="videos/hls/clip-0109/poster-sm.jpg" srcset="videos/hls/clip-0109/poster-sm.jpg 480w, videos/hls/clip-0109/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">عقارات</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-biotine" aria-label="تشغيل: مونتاج"><img src="videos/hls/clip-biotine/poster-sm.jpg" srcset="videos/hls/clip-biotine/poster-sm.jpg 480w, videos/hls/clip-biotine/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">مونتاج</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-merlil" aria-label="تشغيل: متجر"><img src="videos/hls/clip-merlil/poster-sm.jpg" srcset="videos/hls/clip-merlil/poster-sm.jpg 480w, videos/hls/clip-merlil/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">متجر</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-mhk" aria-label="تشغيل: موشن"><img src="videos/hls/clip-mhk/poster-sm.jpg" srcset="videos/hls/clip-mhk/poster-sm.jpg 480w, videos/hls/clip-mhk/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">موشن</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-zwin" aria-label="تشغيل: منتج"><img src="videos/hls/clip-zwin/poster-sm.jpg" srcset="videos/hls/clip-zwin/poster-sm.jpg 480w, videos/hls/clip-zwin/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">منتج</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-v"><div class="clip"><button class="frame" type="button" style="--r:9/16" data-v="clip-zit" aria-label="تشغيل: إعلان"><img src="videos/hls/clip-zit/poster-sm.jpg" srcset="videos/hls/clip-zit/poster-sm.jpg 480w, videos/hls/clip-zit/poster.jpg 720w" sizes="(max-width:640px) 44vw, (max-width:860px) 29vw, 200px" alt="" loading="lazy" decoding="async"><span class="tag">إعلان</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
+    <div class="is-h"><div class="clip"><button class="frame" type="button" style="--r:16/9" data-v="clip-youtube-2" aria-label="تشغيل: وثائقي"><img src="videos/hls/clip-youtube-2/poster-sm.jpg" srcset="videos/hls/clip-youtube-2/poster-sm.jpg 853w, videos/hls/clip-youtube-2/poster.jpg 1280w" sizes="(max-width:640px) 88vw, 620px" alt="" loading="lazy" decoding="async"><span class="tag">وثائقي</span><span class="play"><svg class="ic"><use href="#i-play"/></svg></span></button></div></div>
   </div>
 </section>
 
@@ -455,18 +511,18 @@ footer .roman-foot{
   <h2 class="section-title-ar">آراء عملائنا</h2>
   <div class="t-grid">
     <div class="t-card">
-      <i class="fa-solid fa-quote-right"></i>
-      <div class="t-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <svg class="ic quote" aria-hidden="true"><use href="#i-quote-right"/></svg>
+      <div class="t-stars" role="img" aria-label="5/5"><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></div>
       <p>تعامل احترافي من البداية للنهاية، جودة التصوير والمونتاج فاقت توقعاتنا وسلمونا العمل في الوقت المحدد.</p>
     </div>
     <div class="t-card">
-      <i class="fa-solid fa-quote-right"></i>
-      <div class="t-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+      <svg class="ic quote" aria-hidden="true"><use href="#i-quote-right"/></svg>
+      <div class="t-stars" role="img" aria-label="4.5/5"><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star-half-stroke"/></svg></div>
       <p>فريق First Step Studio فهم رؤيتنا بسرعة وحول الأفكار إلى محتوى بصري راقي يعكس هوية العلامة.</p>
     </div>
     <div class="t-card">
-      <i class="fa-solid fa-quote-right"></i>
-      <div class="t-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+      <svg class="ic quote" aria-hidden="true"><use href="#i-quote-right"/></svg>
+      <div class="t-stars" role="img" aria-label="5/5"><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg><svg class="ic"><use href="#i-star"/></svg></div>
       <p>التعليق الصوتي كان دقيق واحترافي، والتنسيق سهل جدا. تجربة تعامل ننصح بها بقوة.</p>
     </div>
   </div>
@@ -478,25 +534,25 @@ footer .roman-foot{
   <div class="marquee">
     <div class="marquee-track">
       <span>Maison Acacia</span><span>Bab Doukan</span><span>Girini Bio</span><span>HOCO</span><span>Peak</span><span>Oscar Fashion</span><span>&amp; More</span>
-      <span>Maison Acacia</span><span>Bab Doukan</span><span>Girini Bio</span><span>HOCO</span><span>Peak</span><span>Oscar Fashion</span><span>&amp; More</span>
+      <span aria-hidden="true">Maison Acacia</span><span aria-hidden="true">Bab Doukan</span><span aria-hidden="true">Girini Bio</span><span aria-hidden="true">HOCO</span><span aria-hidden="true">Peak</span><span aria-hidden="true">Oscar Fashion</span><span aria-hidden="true">&amp; More</span>
     </div>
   </div>
 </section>
 
 <!-- ================= INFO STRIP ================= -->
 <section class="info-strip">
-  <div class="info-item">
-    <i class="fa-solid fa-phone"></i>
+  <a class="info-item" href="tel:+213549181248">
+    <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>
     <span>+213 549 181 248</span>
-  </div>
+  </a>
   <div class="info-item">
-    <i class="fa-solid fa-location-dot"></i>
+    <svg class="ic" aria-hidden="true"><use href="#i-location-dot"/></svg>
     <span>Alger &amp; Chlef</span>
   </div>
-  <div class="info-item">
-    <i class="fa-brands fa-instagram"></i>
+  <a class="info-item" href="https://www.instagram.com/firststepstudio.11" target="_blank" rel="noopener">
+    <svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg>
     <span>@firststepstudio.11</span>
-  </div>
+  </a>
 </section>
 
 <!-- ================= CONTACT ================= -->
@@ -505,15 +561,15 @@ footer .roman-foot{
   <p class="location-line">Alger &amp; Chlef</p>
   <div class="contact-grid">
     <a class="contact-box whatsapp" href="https://wa.me/213549181248" target="_blank" rel="noopener">
-      <i class="fa-brands fa-whatsapp"></i>
+      <svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>
       <span>WhatsApp</span>
     </a>
     <a class="contact-box facebook" href="https://www.facebook.com/profile.php?id=61590202370456" target="_blank" rel="noopener">
-      <i class="fa-brands fa-facebook"></i>
+      <svg class="ic" aria-hidden="true"><use href="#i-facebook"/></svg>
       <span>Facebook</span>
     </a>
     <a class="contact-box instagram" href="https://www.instagram.com/firststepstudio.11?igsh=MXBhZHNnOTAwMGR6MQ==" target="_blank" rel="noopener">
-      <i class="fa-brands fa-instagram"></i>
+      <svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg>
       <span>Instagram</span>
     </a>
   </div>
@@ -524,57 +580,204 @@ footer .roman-foot{
   © 2026 First Step Studio — All rights reserved.
 </footer>
 
-<dialog class="player" id="player" aria-label="Video">
+<dialog class="player" id="player" aria-label="مشغل الفيديو">
   <button class="close" type="button" id="player-close">إغلاق ✕</button>
-  <video id="player-video" controls playsinline></video>
+  <div class="stage" id="stage">
+    <video id="player-video" controls playsinline preload="auto"></video>
+    <div class="spin" aria-hidden="true"></div>
+    <p class="player-msg" role="alert">تعذّر تشغيل الفيديو، تأكد من الاتصال. <button type="button" id="player-retry">إعادة المحاولة</button></p>
+  </div>
 </dialog>
 
 <script>
-// Subtle parallax for icons on mouse move
-const field = document.querySelector('.pawn-field');
-document.querySelector('.hero').addEventListener('mousemove', (e)=>{
-  const x = (e.clientX / window.innerWidth - 0.5) * 20;
-  const y = (e.clientY / window.innerHeight - 0.5) * 20;
-  field.style.transform = `translate(${x}px, ${y}px)`;
-});
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var hero = document.querySelector('.hero');
+  var sections = document.querySelectorAll('section');
+  var finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var noop = function () {};
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
-// Fade-in on scroll
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(en=>{
-    if(en.isIntersecting){
-      en.target.style.opacity = 1;
-      en.target.style.transform = 'translateY(0)';
+  // Subtle parallax for the hero icons (mouse only), at most once per frame
+  if (finePointer && !reduceMotion) {
+    var field = document.querySelector('.pawn-field');
+    var mx = 0, my = 0, queued = false;
+    hero.addEventListener('mousemove', function (e) {
+      mx = (e.clientX / innerWidth - 0.5) * 20;
+      my = (e.clientY / innerHeight - 0.5) * 20;
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; field.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)'; });
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    // Fade each section in once, when its top comes into view
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.style.opacity = 1;
+        en.target.style.transform = 'none';
+        reveal.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    each(sections, function (s) {
+      if (s === hero || reduceMotion) return;
+      s.style.opacity = 0;
+      s.style.transform = 'translateY(24px)';
+      s.style.transition = 'opacity .9s ease, transform .9s ease';
+      reveal.observe(s);
+    });
+    // Animations rest while their section is off screen
+    var awake = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-off', !en.isIntersecting); });
+    });
+    each(sections, function (s) { awake.observe(s); });
+  }
+
+  // ---------- video player: adaptive HLS (480p / 720p / 1080p picked by connection and screen) ----------
+  var HLS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.light.min.js';
+  var HLS_SRI = 'sha384-cO4s3b6E0GCWl1YSZBD7NT1x51lctGv+BncOG55tPsmPrMj/C1jqF0RkutOGwNO9';
+  var frames = document.querySelectorAll('button.frame');
+  var dlg = document.getElementById('player');
+  var stage = document.getElementById('stage');
+  var pv = document.getElementById('player-video');
+  var nativeHls = !!pv.canPlayType('application/vnd.apple.mpegurl') && /Apple/.test(navigator.vendor || '');
+  var hlsLib = null, hls = null, current = null, triedFallback = false, recovered = false;
+  var base = function (name) { return 'videos/hls/' + name + '/'; };
+
+  function loadHls() {
+    if (!hlsLib) {
+      hlsLib = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = HLS_SRC; s.async = true; s.crossOrigin = 'anonymous'; s.integrity = HLS_SRI;
+        s.onload = function () { window.Hls ? resolve(window.Hls) : reject(); };
+        s.onerror = function () { hlsLib = null; reject(); };
+        document.head.appendChild(s);
+      });
     }
-  });
-},{threshold:0.15});
-document.querySelectorAll('section').forEach(s=>{
-  s.style.opacity = 0;
-  s.style.transform = 'translateY(24px)';
-  s.style.transition = 'opacity .9s ease, transform .9s ease';
-  io.observe(s);
-});
-document.querySelector('.hero').style.opacity = 1;
-document.querySelector('.hero').style.transform = 'none';
+    return hlsLib;
+  }
 
-// Video previews play on hover (mouse only), the full video opens in a player
-const frames = document.querySelectorAll('button.frame');
-if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  frames.forEach(f => {
-    const v = f.querySelector('video');
-    f.addEventListener('mouseenter', () => v.play().catch(() => {}));
-    f.addEventListener('mouseleave', () => v.pause());
+  // a first guess of the connection speed, so the first seconds start at a sensible quality
+  function startEstimate() {
+    var c = navigator.connection;
+    return c && c.downlink ? Math.max(0.6, c.downlink) * 8e5 : 1.5e6;
+  }
+
+  function setLoading(on) { dlg.classList.toggle('is-loading', on); }
+
+  function playFile(src) {
+    // fallback: the 720p rendition is also a normal (fragmented) MP4 file
+    if (hls) { hls.destroy(); hls = null; }
+    triedFallback = true;
+    pv.src = src;
+    pv.play().catch(noop);
+  }
+
+  function start(name) {
+    var b = base(name);
+    current = name; triedFallback = false; recovered = false;
+    dlg.classList.remove('is-error');
+    setLoading(true);
+    if (nativeHls) { pv.src = b + 'master.m3u8'; pv.play().catch(noop); return; }
+    loadHls().then(function (Hls) {
+      if (current !== name) return;
+      if (!Hls.isSupported()) throw new Error('no MSE');
+      hls = new Hls({ capLevelToPlayerSize: true, abrEwmaDefaultEstimate: startEstimate(), maxBufferLength: 20, backBufferLength: 30 });
+      hls.on(Hls.Events.ERROR, function (e, data) {
+        if (!data.fatal) return;
+        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); return; }
+        playFile(b + '720p.mp4');
+      });
+      hls.loadSource(b + 'master.m3u8');
+      hls.attachMedia(pv);
+      pv.play().catch(noop);
+    }).catch(function () { if (current === name) playFile(b + '720p.mp4'); });
+  }
+
+  function open(f) {
+    each(frames, function (o) { var v = o.querySelector('video.pv'); if (v) v.pause(); o.classList.remove('is-live'); });
+    var r = (f.style.getPropertyValue('--r') || '16/9').split('/');
+    stage.style.setProperty('--ar', (r[0] / r[1]).toFixed(4));
+    var img = f.querySelector('img');
+    pv.poster = img.currentSrc || img.src;
+    root.classList.add('is-playing');
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    start(f.getAttribute('data-v'));
+  }
+
+  function cleanup() {
+    current = null;
+    if (hls) { hls.destroy(); hls = null; }
+    pv.pause(); pv.removeAttribute('src'); pv.removeAttribute('poster'); pv.load();
+    dlg.classList.remove('is-loading', 'is-error');
+    root.classList.remove('is-playing');
+  }
+
+  function close() {
+    if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); cleanup(); }
+  }
+
+  each(frames, function (f) {
+    f.addEventListener('click', function () { open(f); });
+    // get the player ready as soon as a finger touches a video
+    f.addEventListener('touchstart', function () { if (!nativeHls) loadHls().catch(noop); }, { passive: true });
   });
-}
-const dlg = document.getElementById('player'), pv = document.getElementById('player-video');
-frames.forEach(f => f.addEventListener('click', () => {
-  frames.forEach(o => o.querySelector('video').pause());
-  pv.src = f.dataset.play;
-  dlg.showModal();
-  pv.play().catch(() => {});
-}));
-document.getElementById('player-close').addEventListener('click', () => dlg.close());
-dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
+  dlg.addEventListener('close', cleanup);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && current) close(); });
+  document.getElementById('player-close').addEventListener('click', close);
+  document.getElementById('player-retry').addEventListener('click', function () { if (current) start(current); });
+
+  pv.addEventListener('waiting', function () { setLoading(true); });
+  pv.addEventListener('seeking', function () { setLoading(true); });
+  pv.addEventListener('playing', function () { setLoading(false); });
+  pv.addEventListener('seeked', function () { setLoading(false); });
+  pv.addEventListener('pause', function () { setLoading(false); });
+  pv.addEventListener('canplay', function () { if (pv.paused) setLoading(false); });
+  pv.addEventListener('error', function () {
+    if (!current || !pv.getAttribute('src')) return;
+    if (!triedFallback) { playFile(base(current) + '720p.mp4'); return; }
+    setLoading(false);
+    dlg.classList.add('is-error');
+  });
+
+  // Hover plays a short silent preview that starts on the poster frame (mouse only)
+  if (finePointer && !reduceMotion) {
+    each(frames, function (f) {
+      var v = null;
+      f.addEventListener('mouseenter', function () {
+        if (!v) {
+          v = document.createElement('video');
+          v.className = 'pv';
+          v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+          v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+          v.src = base(f.getAttribute('data-v')) + 'preview.mp4';
+          v.addEventListener('playing', function () { if (f.matches(':hover')) f.classList.add('is-live'); });
+          f.insertBefore(v, f.querySelector('.tag'));
+        }
+        v.play().catch(noop);
+        if (!nativeHls) loadHls().catch(noop);
+      });
+      f.addEventListener('mouseleave', function () {
+        if (!v) return;
+        v.pause();
+        f.classList.remove('is-live');
+        setTimeout(function () { if (!f.classList.contains('is-live')) v.currentTime = 0; }, 400);
+      });
+    });
+  }
+
+  // fetch the player library quietly once the page has settled, so the first tap starts fast
+  window.addEventListener('load', function () {
+    if (nativeHls) return;
+    var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 2500); };
+    idle(function () { loadHls().catch(noop); }, { timeout: 5000 });
+  });
+})();
 </script>
 </body>
 </html>
