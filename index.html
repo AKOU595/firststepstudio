@@ -14,7 +14,6 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <!-- fonts load without holding up the first paint -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Tajawal:wght@300;400;500&family=Cormorant+Garamond:ital@1&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Tajawal:wght@300;400;500&family=Cormorant+Garamond:ital@1&display=swap"></noscript>
@@ -455,7 +454,7 @@ footer .roman-foot{
 </section>
 
 <!-- ================= TOP 3 VIDEOS =================
-     each video lives in videos/hls/<name>/ : master.m3u8 (adaptive 480p/720p/1080p), poster*.jpg, preview.mp4 -->
+     each video lives in videos/hls/<name>/ : master.m3u8 (adaptive 360p/480p/720p/1080p), poster*.jpg, preview.mp4 -->
 <section class="work" id="work">
   <p class="eyebrow">Best Work</p>
   <h2 class="section-title-ar">أفضل 3 فيديوهات</h2>
@@ -660,7 +659,7 @@ footer .roman-foot{
   } else wa.classList.add('is-shown');
 
   // ---------- video player: adaptive HLS (480p / 720p / 1080p picked by connection and screen) ----------
-  var HLS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.6.15/hls.light.min.js';
+  var HLS_SRC = 'js/hls.light.min.js'; // hls.js 1.6.15, served from the site itself (no third-party CDN to wait for)
   var HLS_SRI = 'sha384-cO4s3b6E0GCWl1YSZBD7NT1x51lctGv+BncOG55tPsmPrMj/C1jqF0RkutOGwNO9';
   var frames = document.querySelectorAll('button.frame');
   var dlg = document.getElementById('player');
@@ -683,10 +682,11 @@ footer .roman-foot{
     return hlsLib;
   }
 
-  // a first guess of the connection speed, so the first seconds start at a sensible quality
+  // start on the light 360p rendition and step up once real download speed is measured:
+  // starting high on a slow line (or a cold CDN cache) is what made videos stop to load
   function startEstimate() {
     var c = navigator.connection;
-    return c && c.downlink ? Math.max(0.6, c.downlink) * 8e5 : 1.5e6;
+    return c && c.downlink ? Math.min(7e5, c.downlink * 4e5) : 7e5;
   }
 
   function setLoading(on) { dlg.classList.toggle('is-loading', on); }
@@ -708,7 +708,12 @@ footer .roman-foot{
     loadHls().then(function (Hls) {
       if (current !== name) return;
       if (!Hls.isSupported()) throw new Error('no MSE');
-      hls = new Hls({ capLevelToPlayerSize: true, abrEwmaDefaultEstimate: startEstimate(), maxBufferLength: 20, backBufferLength: 30 });
+      hls = new Hls({
+        capLevelToPlayerSize: true, maxDevicePixelRatio: 1.5,     // sharp enough on phones, without pulling 1080p
+        abrEwmaDefaultEstimate: startEstimate(),
+        abrBandWidthFactor: 0.8, abrBandWidthUpFactor: 0.6,       // keep a safety margin before switching up
+        maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 30
+      });
       hls.on(Hls.Events.ERROR, function (e, data) {
         if (!data.fatal) return;
         if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); return; }
