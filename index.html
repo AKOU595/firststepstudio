@@ -688,11 +688,32 @@ footer .roman-foot{
     return hlsLib;
   }
 
-  // start on the light 360p rendition and step up once real download speed is measured:
-  // starting high on a slow line (or a cold CDN cache) is what made videos stop to load
+  // pick the starting quality from this visitor's real speed, so the video starts sharp
+  // (720p / 1080p) on a good line and still starts without stopping on a slow one
+  function measuredSpeed() {
+    var best = 0;
+    try {
+      performance.getEntriesByType('resource').forEach(function (e) {
+        // the player library and the posters were already downloaded: their timing is the connection speed
+        if (e.transferSize > 30000 && e.responseEnd > e.requestStart) {
+          best = Math.max(best, e.transferSize * 8000 / (e.responseEnd - e.requestStart));
+        }
+      });
+    } catch (x) {}
+    return best;
+  }
   function startEstimate() {
-    var c = navigator.connection;
-    return c && c.downlink ? Math.min(7e5, c.downlink * 4e5) : 7e5;
+    var saved = 0;
+    try { saved = +localStorage.getItem('fs-bw') || 0; } catch (x) {}
+    var e = Math.max(saved * 0.8, measuredSpeed() * 0.7);
+    if (!e) {
+      var c = navigator.connection;
+      e = c && c.downlink ? Math.min(c.downlink * 7e5, 6e6) : 2e6;   // the browser's own speed estimate
+    }
+    return Math.min(Math.max(e, 5e5), 2e7);
+  }
+  function rememberSpeed() {
+    try { if (hls && hls.bandwidthEstimate > 0) localStorage.setItem('fs-bw', Math.round(hls.bandwidthEstimate)); } catch (x) {}
   }
 
   function setLoading(on) { dlg.classList.toggle('is-loading', on); }
@@ -715,9 +736,9 @@ footer .roman-foot{
       if (current !== name) return;
       if (!Hls.isSupported()) throw new Error('no MSE');
       hls = new Hls({
-        capLevelToPlayerSize: true, maxDevicePixelRatio: 1.5,     // sharp enough on phones, without pulling 1080p
+        capLevelToPlayerSize: true,                               // full sharpness on phone screens, nothing bigger than needed
         abrEwmaDefaultEstimate: startEstimate(),
-        abrBandWidthFactor: 0.8, abrBandWidthUpFactor: 0.6,       // keep a safety margin before switching up
+        abrBandWidthFactor: 0.85, abrBandWidthUpFactor: 0.7,      // safety margin so a quality switch never makes it stop
         maxBufferLength: 30, maxMaxBufferLength: 60, backBufferLength: 30
       });
       hls.on(Hls.Events.ERROR, function (e, data) {
@@ -744,6 +765,7 @@ footer .roman-foot{
 
   function cleanup() {
     current = null;
+    rememberSpeed();
     if (hls) { hls.destroy(); hls = null; }
     pv.pause(); pv.removeAttribute('src'); pv.removeAttribute('poster'); pv.load();
     dlg.classList.remove('is-loading', 'is-error');
